@@ -1,0 +1,17 @@
+# Obsidian
+.obsidian/workspace*
+.obsidian/cache
+.trash/
+
+# 에이전트 락
+.locks/
+
+# 비밀값 (절대 커밋 금지)
+*.env
+.env.*
+secrets/
+*.key
+
+# OS
+.DS_Store
+Thumbs.db

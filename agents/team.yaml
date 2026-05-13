@@ -1,0 +1,83 @@
+# 에이전트 팀 정의
+# 디스패처(별도 스크립트/MCP 서버)가 이 파일을 읽어 역할별로 모델을 라우팅한다.
+# 핵심 설계 원칙:
+#   1) 시스템 프롬프트는 agents/_system/*.md 에 두고 캐시 친화적으로 고정
+#   2) Reviewer는 의도적으로 이종 모델 사용 (교차검증)
+#   3) 모든 에이전트의 입출력은 Obsidian vault 안에서만 발생
+
+version: 1
+
+defaults:
+  vault_root: "."
+  output_dir: "30_Agent_Output"
+  inbox_dir: "00_Inbox"
+  checkpoint_interval_minutes: 30
+  mcp:
+    obsidian:
+      transport: http
+      url: "http://localhost:3001"
+      # aaronsb/obsidian-mcp-plugin 또는 Obsidian CLI 둘 다 호환
+
+team:
+  planner:
+    model: glm-5.1
+    endpoint: https://api.z.ai/v1
+    system_prompt: agents/_system/planner.md
+    temperature: 0.2
+    max_tokens: 8000
+    role: |
+      태스크를 받아 실행 가능한 단계로 분해, 각 단계에 담당 에이전트 지정.
+      산출물: 30_Agent_Output/plans/<task-id>.md
+
+  researcher:
+    model: glm-5.1
+    endpoint: https://api.z.ai/v1
+    system_prompt: agents/_system/researcher.md
+    temperature: 0.3
+    tools: [web_search, obsidian_search, obsidian_read]
+    role: |
+      vault 내부 검색 + 외부 웹 검색으로 근거 수집.
+      산출물: 30_Agent_Output/research/<topic>.md (출처 wikilink 필수)
+
+  coder:
+    model: glm-5.1
+    endpoint: https://api.z.ai/v1
+    system_prompt: agents/_system/coder.md
+    temperature: 0.1
+    max_tokens: 32000
+    long_horizon: true        # 8시간 모드 허용
+    tools: [obsidian_write, obsidian_edit, shell, git]
+    role: |
+      Planner가 만든 plan을 따라 코드 작성/수정.
+      30분마다 진행상황을 30_Agent_Output/checkpoints/ 에 flush.
+
+  reviewer:
+    # 의도적 이종 모델: 같은 실수를 두 번 안 하려고
+    model: claude-opus-4-7
+    endpoint: https://api.anthropic.com/v1
+    system_prompt: agents/_system/reviewer.md
+    temperature: 0.0
+    role: |
+      Coder 산출물 검토. 보안/정확성/스타일 체크.
+      통과: status=reviewed, 거부: status=needs_fix + 코멘트 노트 생성.
+
+  critic:
+    # 옵션: 또 다른 이종 모델로 한 번 더
+    model: gpt-5.4
+    endpoint: https://api.openai.com/v1
+    system_prompt: agents/_system/critic.md
+    temperature: 0.0
+    enabled: false   # 비용 절감 위해 기본 off, 중요 태스크에만 on
+    role: |
+      Reviewer 통과한 결과물에 대한 최종 데빌즈 어드버킷.
+
+routing:
+  # frontmatter agent: 필드값 → 팀 멤버 매핑
+  by_frontmatter_field: agent
+  fallback: planner
+
+locking:
+  # 다중 에이전트 동시 실행 시 노트 충돌 방지
+  strategy: file
+  lock_dir: ".locks"
+  stale_after_minutes: 60
