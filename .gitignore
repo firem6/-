@@ -15,3 +15,11 @@ secrets/
 # OS
 .DS_Store
 Thumbs.db
+
+# Swift / Xcode
+app/.build/
+app/.swiftpm/
+app/Package.resolved
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
