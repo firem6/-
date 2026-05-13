@@ -7,8 +7,12 @@ public enum NoteType: String, Codable, Sendable {
     case checkpoint
 }
 
-public enum AgentRole: String, Codable, Sendable {
+public enum AgentRole: String, Codable, Sendable, CaseIterable {
     case planner, researcher, coder, reviewer, evaluator
+
+    /// UI 의 Picker 등에서 사용자가 선택 가능한 역할만.
+    /// Evaluator 는 GoalRunner 내부에서만 사용되므로 제외.
+    public static let userAssignable: [AgentRole] = [.planner, .researcher, .coder, .reviewer]
 }
 
 public enum AgentStatus: String, Codable, Sendable {

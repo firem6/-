@@ -4,7 +4,8 @@ import SQLite
 /// SQLite 인덱스 + 마크다운 파일 IO 의 직렬화된 게이트웨이.
 /// 모든 디스크 접근은 이 actor 를 거쳐 race 차단.
 public actor VaultStore {
-    public let rootURL: URL
+    /// `let` + Sendable 라서 자동 nonisolated 되지만 명시해두면 호출부 await 경고가 사라진다.
+    public nonisolated let rootURL: URL
     private let db: Connection
 
     private let notes = Table("notes")

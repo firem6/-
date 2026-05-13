@@ -160,7 +160,9 @@ public enum NoteFile {
 
     // 필요할 때만 인용. 단순 ASCII/한글은 그대로.
     private static func yamlEscape(_ s: String) -> String {
-        let needsQuote = s.contains(":") || s.contains("#") || s.hasPrefix(" ") || s.hasSuffix(" ")
+        let needsQuote = s.contains(":") || s.contains("#") || s.contains(",")
+            || s.contains("[") || s.contains("]") || s.contains("\"")
+            || s.hasPrefix(" ") || s.hasSuffix(" ")
         if needsQuote {
             let esc = s.replacingOccurrences(of: "\"", with: "\\\"")
             return "\"\(esc)\""

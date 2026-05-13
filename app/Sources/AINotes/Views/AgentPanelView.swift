@@ -9,9 +9,9 @@ struct AgentPanelView: View {
             Text("Agent").font(.headline)
             Divider()
 
-            if let note = app.editing {
+            if app.editing != nil {
                 AgentEditor(note: Binding(
-                    get: { note },
+                    get: { app.editing ?? Note(title: "") },
                     set: { app.editing = $0 }
                 ))
                 Button {
@@ -21,7 +21,7 @@ struct AgentPanelView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(note.agent?.goal?.isEmpty ?? true)
+                .disabled((app.editing?.agent?.goal ?? "").isEmpty)
             } else {
                 Text("노트를 선택하세요").foregroundStyle(.secondary)
             }
@@ -40,8 +40,8 @@ private struct AgentEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Picker("Role", selection: roleBinding) {
-                ForEach(AgentRole.allCases, id: \.self) { r in
-                    Text(r.rawValue).tag(Optional(r))
+                ForEach(AgentRole.userAssignable, id: \.self) { r in
+                    Text(r.rawValue).tag(r as AgentRole?)
                 }
             }
             TextField("Goal (완료 조건)", text: goalBinding, axis: .vertical)
@@ -83,12 +83,6 @@ private struct AgentEditor: View {
                 note.agent?.maxTurns = v
             }
         )
-    }
-}
-
-extension AgentRole: CaseIterable {
-    public static var allCases: [AgentRole] {
-        [.planner, .researcher, .coder, .reviewer]
     }
 }
 

@@ -83,6 +83,7 @@ final class AppState: ObservableObject {
     func saveEditing() async {
         guard let store, var note = editing else { return }
         note.updatedAt = Date()
+        editing = note                          // updatedAt 을 UI 상태에 즉시 반영
         do {
             try await store.upsert(note)
             await refreshList()

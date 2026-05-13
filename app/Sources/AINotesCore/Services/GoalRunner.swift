@@ -175,7 +175,7 @@ public actor GoalRunner {
     }
 
     private func persistTurn(relativePath: String, content: String) async {
-        let url = await vault.rootURL.appendingPathComponent(relativePath)
+        let url = vault.rootURL.appendingPathComponent(relativePath)
         try? FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(),
             withIntermediateDirectories: true
